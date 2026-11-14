@@ -113,7 +113,7 @@
         'Nomor Virtual Account contoh sudah dibuat dan berlaku sampai batas waktu pembayaran.',
         'Status tagihan berubah menjadi lunas secara otomatis.'
       ],
-      labels: ['Pilih Virtual Account', 'Simulasikan pembayaran diterima'],
+      labels: ['Simulasikan bayar online', 'Simulasikan pembayaran diterima'],
       staffNote: 'Orang tua sedang membayar online. Tidak ada bukti transfer yang perlu diperiksa.',
       receipt: 'Tagihan lunas otomatis dan bukti pembayaran tersedia di portal. Tidak ada transaksi sungguhan dalam contoh ini.'
     },
