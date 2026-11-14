@@ -50,7 +50,35 @@
     <div class="stage-text">
       <a class="campaign-tag" href="#naik-level">Sekolah Naik Level · 6 bulan gratis · 4 tempat tersisa →</a>
       <h1 id="hero-title">Urusan SPP dan kabar anak, <em>beres sebelum jam pulang.</em></h1>
-      <p class="lead">Tidak perlu lagi menagih SPP lewat chat satu per satu atau mengirim foto kegiatan ke setiap orang tua sampai malam. Classping merapikan semuanya di satu portal untuk PAUD, TK, dan Daycare.</p>
+      <p class="lead" id="hero-lead">Tidak perlu lagi menagih SPP lewat chat satu per satu atau mengirim foto kegiatan ke setiap orang tua sampai malam. Classping merapikan semuanya di satu portal untuk PAUD, TK, dan Daycare.</p>
+      <script>
+      // Show a different hero wording on each visit. The markup above is the fallback when scripts are off.
+      (function(){
+        var variants=[
+          ["Guru kembali mendampingi anak,","bukan sibuk mengirim foto satu per satu.","Foto dan catatan kegiatan cukup disusun sekali, lalu sampai ke orang tua setiap siswa. Perhatian guru kembali ke kelas, bukan ke galeri HP."],
+          ["Berhenti menagih SPP lewat chat,","satu per satu.","Tagihan, bukti bayar, dan status lunas terkumpul di satu portal. Staf tidak perlu lagi mencocokkan transfer di spreadsheet atau mengingatkan orang tua satu-satu."],
+          ["Pekerjaan sekolah selesai di sekolah,","bukan dibawa pulang sampai malam.","Rekap SPP dan laporan kegiatan tidak perlu lagi dikerjakan setelah jam pulang. Classping merapikan semuanya di satu portal untuk PAUD, TK, dan Daycare."],
+          ["Satu portal untuk SPP dan kabar anak,","tanpa spreadsheet, Drive, dan grup chat yang terpisah.","Data siswa, tagihan, foto, dan catatan kegiatan tersimpan di satu tempat. Tidak ada lagi menyalin dari buku ke Word, lalu mencarinya lagi saat menyusun laporan."],
+          ["Kurangi pekerjaan berulang setiap hari,","kembalikan waktu untuk siswa.","Menagih, mencatat, mengunggah, dan mengirim ulang hal yang sama setiap hari menghabiskan waktu staf dan guru. Classping mengerjakan bagian yang berulang, supaya sekolah bisa fokus pada anak."]
+        ];
+        var index=Math.floor(Math.random()*variants.length);
+        // Remember the last one shown so a refresh always moves to the next wording.
+        try{
+          var last=localStorage.getItem("heroVariant");
+          if(last!==null&&last!=="")index=(Number(last)+1)%variants.length;
+          localStorage.setItem("heroVariant",String(index));
+        }catch(e){}
+        var pick=variants[index]||variants[0];
+        var title=document.getElementById("hero-title");
+        var lead=document.getElementById("hero-lead");
+        if(!title||!lead)return;
+        var accent=document.createElement("em");
+        accent.textContent=pick[1];
+        title.textContent=pick[0]+" ";
+        title.appendChild(accent);
+        lead.textContent=pick[2];
+      })();
+      </script>
       <div class="stage-actions"><a class="btn btn-white btn-wa" href="https://wa.me/6281284335232?text=Halo%2C%20Classping%21%20Saya%20ingin%20mengetahui%20lebih%20banyak%20tentang%20Sekolah%20naik%20level%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-4 3 1.5-6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Tanya kami di WhatsApp</a><a class="quiet-link" href="#naik-level">Lihat harga ↓</a></div>
       <p class="hero-proof"><span aria-hidden="true">★</span><span><strong>TK. PGRI An-Nahl Sukabumi</strong> siap naik level bersama Classping mulai Januari 2027.</span></p>
     </div>
