@@ -97,34 +97,79 @@
     activityStatus.textContent = '';
   });
 
+  // Two ways to pay, mirroring the guardian portal: online (settles automatically) or manual transfer (staff verifies the proof).
+  const paymentFlows = {
+    online: {
+      states: ['Belum dibayar', 'Menunggu pembayaran', 'Lunas'],
+      steps: ['1 · Belum dibayar', '2 · Menunggu pembayaran', '3 · Lunas otomatis'],
+      roles: ['Langkah berikutnya · orang tua', 'Langkah berikutnya · orang tua', 'Selesai · tanpa verifikasi manual'],
+      messages: [
+        'Orang tua memilih metode pembayaran di portal: Virtual Account, kartu kredit, Tokopedia, atau Blibli.',
+        'Instruksi pembayaran muncul di portal. Orang tua menyelesaikan pembayaran dari aplikasi bank.',
+        'Pembayaran diterima dan tagihan langsung lunas. Staf sekolah tidak perlu memeriksa bukti transfer.'
+      ],
+      parentNotes: [
+        'Tagihan dan pilihan cara bayar tersedia di portal.',
+        'Nomor Virtual Account contoh sudah dibuat dan berlaku sampai batas waktu pembayaran.',
+        'Status tagihan berubah menjadi lunas secara otomatis.'
+      ],
+      labels: ['Pilih Virtual Account', 'Simulasikan pembayaran diterima'],
+      staffNote: 'Orang tua sedang membayar online. Tidak ada bukti transfer yang perlu diperiksa.',
+      receipt: 'Tagihan lunas otomatis dan bukti pembayaran tersedia di portal. Tidak ada transaksi sungguhan dalam contoh ini.'
+    },
+    manual: {
+      states: ['Belum dibayar', 'Menunggu verifikasi', 'Lunas'],
+      steps: ['1 · Belum dibayar', '2 · Diperiksa sekolah', '3 · Lunas'],
+      roles: ['Langkah berikutnya · orang tua', 'Langkah berikutnya · staf sekolah', 'Selesai · sekolah dan orang tua'],
+      messages: [
+        'Orang tua membayar lewat transfer bank, lalu mengunggah bukti bayar ke portal.',
+        'Bukti bayar sudah masuk. Staf sekolah memeriksa transfer sebelum mengonfirmasi pembayaran.',
+        'Pembayaran terverifikasi. Orang tua dapat mengunduh bukti pembayaran dari portal.'
+      ],
+      parentNotes: [
+        'Tagihan dan informasi pembayaran tersedia di portal.',
+        'Bukti bayar telah dikirim. Tagihan belum berstatus lunas sampai diperiksa sekolah.',
+        'Status tagihan sudah lunas setelah dikonfirmasi oleh sekolah.'
+      ],
+      labels: ['Simulasikan unggah bukti bayar', 'Verifikasi sebagai staf sekolah'],
+      staffNote: 'Bukti transfer contoh sudah diterima dan menunggu pemeriksaan.',
+      receipt: 'Bukti pembayaran tersedia setelah verifikasi sekolah. Tidak ada transaksi sungguhan dalam contoh ini.'
+    }
+  };
   let paymentStep = 0;
-  const paymentStates = ['Belum dibayar', 'Menunggu verifikasi', 'Lunas'];
-  const paymentMessages = [
-    'Orang tua membayar lewat transfer bank, lalu mengunggah bukti bayar ke portal.',
-    'Bukti bayar sudah masuk. Staf sekolah memeriksa transfer sebelum mengonfirmasi pembayaran.',
-    'Pembayaran terverifikasi. Orang tua dapat mengunduh bukti pembayaran dari portal.'
-  ];
-  const paymentLabels = ['Simulasikan unggah bukti bayar', 'Verifikasi sebagai staf sekolah'];
+  let paymentMethod = 'online';
   const paymentAction = byId('payment-action');
+  const methodButtons = [...document.querySelectorAll('[data-pay-method]')];
   function renderPayment() {
+    const flow = paymentFlows[paymentMethod];
     const state = ['unpaid', 'submitted', 'paid'][paymentStep];
+    methodButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.payMethod === paymentMethod)));
     document.querySelectorAll('[data-payment-badge]').forEach((badge) => {
-      badge.textContent = paymentStates[paymentStep];
+      badge.textContent = flow.states[paymentStep];
       badge.dataset.state = state;
     });
-    byId('payment-message').textContent = paymentMessages[paymentStep];
-    byId('payment-role').textContent = paymentStep === 0 ? 'Langkah berikutnya · orang tua' : paymentStep === 1 ? 'Langkah berikutnya · staf sekolah' : 'Selesai · sekolah dan orang tua';
+    byId('payment-message').textContent = flow.messages[paymentStep];
+    byId('payment-role').textContent = flow.roles[paymentStep];
     paymentAction.hidden = paymentStep === 2;
-    paymentAction.textContent = paymentLabels[paymentStep] || '';
+    paymentAction.textContent = flow.labels[paymentStep] || '';
+    byId('payment-proof').textContent = flow.staffNote;
     byId('payment-proof').hidden = paymentStep !== 1;
+    byId('payment-receipt').textContent = flow.receipt;
     byId('payment-receipt').hidden = paymentStep !== 2;
-    byId('payment-parent-note').textContent = paymentStep === 0 ? 'Tagihan dan informasi pembayaran tersedia di portal.' : paymentStep === 1 ? 'Bukti bayar telah dikirim. Tagihan belum berstatus lunas sampai diperiksa sekolah.' : 'Status tagihan sudah lunas setelah dikonfirmasi oleh sekolah.';
+    byId('payment-parent-note').textContent = flow.parentNotes[paymentStep];
     document.querySelectorAll('[data-payment-step]').forEach((item, index) => {
+      item.textContent = flow.steps[index];
       item.classList.toggle('is-current', index === paymentStep);
       if (index === paymentStep) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
   }
+  // Switching the way to pay starts that flow from the unpaid invoice.
+  methodButtons.forEach((button) => button.addEventListener('click', () => {
+    paymentMethod = button.dataset.payMethod;
+    paymentStep = 0;
+    renderPayment();
+  }));
   paymentAction.addEventListener('click', () => {
     paymentStep = Math.min(paymentStep + 1, 2);
     renderPayment();
@@ -136,6 +181,7 @@
     parentPlaceholder.hidden = false;
     parentActivity.hidden = true;
     paymentStep = 0;
+    paymentMethod = 'online';
     renderPayment();
   });
   renderPayment();
