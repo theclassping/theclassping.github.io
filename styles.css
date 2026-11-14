@@ -54,6 +54,7 @@ p,figure{margin:0}
 .campaign-tag{display:inline-flex;padding:8px 13px;border-radius:18px;background:var(--sun);color:var(--ink);font-size:12px;font-weight:700;line-height:1.5;text-decoration:none}
 .stage-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .stage-actions .quiet-link{color:#fff;font-size:14px;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.stage-visual{min-width:0}
 .product-preview{min-width:0;padding:18px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
 .preview-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
 .preview-top .eyebrow{font-size:10px}
