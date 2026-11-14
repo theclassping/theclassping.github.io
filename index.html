@@ -122,20 +122,26 @@
         </div>
       </div>
       <div id="demo-spp" data-scenario-panel="spp" hidden>
-        <p class="demo-intro">Contoh pembayaran lewat transfer bank: unggah bukti bayar, lalu periksa sebagai staf sekolah.</p>
+        <p class="demo-intro">Orang tua bisa membayar online atau lewat transfer manual. Pilih cara bayar, lalu ikuti langkahnya.</p>
         <div class="flow-grid">
           <div class="flow-card">
             <div class="flow-role"><span class="role-icon" aria-hidden="true">1</span>Staf sekolah</div>
             <h3>Tagihan SPP Alya</h3><p class="muted">SPP November · data contoh</p>
-            <div class="invoice"><span class="badge" data-payment-badge>Belum dibayar</span><strong>Rp 250.000</strong><p id="payment-proof" hidden>Bukti transfer contoh sudah diterima dan menunggu pemeriksaan.</p></div>
-            <div class="payment-steps" aria-label="Tahapan pembayaran"><span data-payment-step>1 · Belum dibayar</span><span data-payment-step>2 · Diperiksa sekolah</span><span data-payment-step>3 · Lunas</span></div>
+            <div class="invoice"><span class="badge" data-payment-badge>Belum dibayar</span><strong>Rp 250.000</strong><p id="payment-proof" hidden></p></div>
+            <div class="payment-steps" aria-label="Tahapan pembayaran"><span data-payment-step></span><span data-payment-step></span><span data-payment-step></span></div>
           </div>
           <div class="flow-card result">
             <div class="flow-role"><span class="role-icon" aria-hidden="true">2</span>Orang tua Alya</div>
-            <span class="badge" data-payment-badge>Belum dibayar</span><p id="payment-parent-note" style="margin-top:14px"></p>
+            <span class="badge" data-payment-badge>Belum dibayar</span>
+            <p class="pay-method-label" id="pay-method-label">Cara bayar</p>
+            <div class="segmented pay-method" role="group" aria-labelledby="pay-method-label">
+              <button type="button" data-pay-method="online" aria-pressed="true">Bayar online</button>
+              <button type="button" data-pay-method="manual" aria-pressed="false">Transfer manual</button>
+            </div>
+            <p id="payment-parent-note" style="margin-top:14px"></p>
             <div aria-live="polite" aria-atomic="true"><p class="eyebrow" id="payment-role" style="margin-top:20px"></p><p id="payment-message" style="margin-top:8px"></p></div>
-            <button type="button" class="btn btn-primary" id="payment-action">Simulasikan unggah bukti bayar</button>
-            <p id="payment-receipt" class="demo-status" hidden>Bukti pembayaran tersedia setelah verifikasi sekolah. Tidak ada transaksi sungguhan dalam contoh ini.</p>
+            <button type="button" class="btn btn-primary" id="payment-action"></button>
+            <p id="payment-receipt" class="demo-status" hidden></p>
           </div>
         </div>
       </div>
@@ -164,7 +170,7 @@
       <details><summary>Apakah tim Classping membantu memindahkan data siswa?</summary><p>Ya. Jika sekolah sudah memiliki data siswa dalam spreadsheet, tim admin Classping akan membantu migrasi data tersebut ke sistem.</p></details>
       <details><summary>Apakah orang tua perlu memasang aplikasi?</summary><p>Tidak. Portal Wali Murid dibuka lewat browser di HP, tanpa perlu memasang aplikasi.</p></details>
       <details><summary>Siapa yang bisa melihat laporan aktivitas siswa?</summary><p>Laporan dan foto dibagikan kepada keluarga siswa yang terkait. Setiap keluarga masuk melalui akun Portal Wali Murid masing-masing.</p></details>
-      <details><summary>Bagaimana orang tua membayar SPP?</summary><p>Orang tua dapat membayar seperti biasa lewat transfer bank, lalu mengunggah bukti bayar di portal. Staf sekolah memeriksa bukti tersebut sebelum tagihan dinyatakan lunas.</p></details>
+      <details><summary>Bagaimana orang tua membayar SPP?</summary><p>Ada dua cara. Jika sekolah mengaktifkan pembayaran online, orang tua bisa membayar dari portal lewat Virtual Account, kartu kredit, Tokopedia, atau Blibli, dan tagihan langsung lunas tanpa verifikasi manual. Orang tua juga tetap bisa transfer bank seperti biasa lalu mengunggah bukti bayar di portal; staf sekolah memeriksa bukti tersebut sebelum tagihan dinyatakan lunas.</p></details>
     </div>
   </div>
 </section>
