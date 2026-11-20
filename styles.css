@@ -179,8 +179,11 @@ p,figure{margin:0}
 .price-tiers strong small{margin-left:2px;font:500 12px/1 var(--sans);color:var(--muted)}
 .price-includes{padding:12px 0;border-top:1px solid var(--line)}
 .price-includes p{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px}
-.price-includes div{display:flex;flex-wrap:wrap;gap:6px}
-.price-includes span{padding:4px 10px;border-radius:999px;background:var(--green-soft);color:var(--green-strong);font-size:12px;font-weight:600;line-height:1.5}
+.price-tiers .price-features{display:grid;gap:10px}
+.price-tiers .price-features li{display:flex;align-items:flex-start;gap:9px;padding:0;border:0;font-size:13px;line-height:1.5}
+.price-features svg{flex:0 0 auto;width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--green-strong);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.price-tiers .price-features li span{grid-column:auto;font-size:13px}
+.price-tiers .price-features li b{display:block;font-size:13px;color:var(--ink)}
 .price-extras{display:grid;gap:4px;padding:12px 0 2px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
 .price-extras b{color:var(--ink)}
 .pilot-proof{color:rgba(255,255,255,.92)}
