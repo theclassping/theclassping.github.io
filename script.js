@@ -1,6 +1,90 @@
 (() => {
   'use strict';
   const byId = (id) => document.getElementById(id);
+
+  // Prices, capacities and the storage add-on come from the subscription catalog (admin web → Plans),
+  // so an edit there shows up here. The numbers written in the HTML stay when the API cannot be reached.
+  const PRICING_API = 'https://api.theclassping.com';
+  const TRIAL_PLAN = 'starter';
+  const rupiah = (amount) => `Rp${Math.round(Number(amount)).toLocaleString('id-ID')}`;
+  const gigabytes = (bytes) => `${(Math.round((Number(bytes) / 2 ** 30) * 10) / 10).toLocaleString('id-ID')} GB`;
+  const setText = (selector, text) => document.querySelectorAll(selector).forEach((node) => { node.textContent = text; });
+  const joinList = (items) => (items.length < 3 ? items.join(' dan ') : `${items.slice(0, -1).join(', ')}, dan ${items[items.length - 1]}`);
+
+  const showPricing = (catalog) => {
+    const list = document.querySelector('[data-price-list]');
+    const plans = (Array.isArray(catalog.plans) ? catalog.plans : [])
+      .map((plan) => ({
+        code: String(plan.code),
+        name: String(plan.name),
+        amount: Number(plan.amount),
+        interval: plan.interval,
+        students: Number(plan.features && plan.features.max_students),
+        storage: Number(plan.features && plan.features.storage_bytes),
+      }))
+      .filter((plan) => plan.interval === 'month' && plan.amount > 0 && plan.students > 0 && plan.storage > 0);
+    if (!list || catalog.currency !== 'IDR' || !plans.length) return;
+
+    list.replaceChildren(...plans.map((plan) => {
+      const item = document.createElement('li');
+      const name = document.createElement('b');
+      const price = document.createElement('strong');
+      const period = document.createElement('small');
+      const limits = document.createElement('span');
+      name.textContent = plan.name;
+      period.textContent = '/bulan';
+      price.append(rupiah(plan.amount), period);
+      limits.textContent = `Hingga ${plan.students.toLocaleString('id-ID')} siswa · ${gigabytes(plan.storage)}`;
+      item.append(name, price, limits);
+      return item;
+    }));
+    setText('[data-price-sentence]', joinList(plans.map((plan, index) =>
+      `${plan.name} ${rupiah(plan.amount)} untuk hingga ${plan.students.toLocaleString('id-ID')} siswa dengan ${index ? '' : 'penyimpanan '}${gigabytes(plan.storage)}`)));
+    setText('[data-price-max-students]', Math.max(...plans.map((plan) => plan.students)).toLocaleString('id-ID'));
+
+    const trial = plans.find((plan) => plan.code === TRIAL_PLAN);
+    if (trial) {
+      setText('[data-price-trial]', `${trial.students.toLocaleString('id-ID')} siswa, ${gigabytes(trial.storage)}`);
+      setText('[data-price-trial-storage]', gigabytes(trial.storage));
+    }
+
+    const tax = Number(catalog.tax_rate);
+    if (tax > 0) setText('[data-price-tax]', `${(Math.round(tax * 1000) / 10).toLocaleString('id-ID')}%`);
+
+    // The storage add-on: its size, price and whether it is billed monthly or once.
+    const addon = (Array.isArray(catalog.addons) ? catalog.addons : [])
+      .map((item) => {
+        const extra = (Array.isArray(item.features) ? item.features : []).find((feature) => feature.feature === 'storage_bytes' && feature.mode === 'increment');
+        return { price: Number(item.price), size: Number(extra && extra.value), monthly: item.billing === 'recurring', max: Number(item.max_quantity) };
+      })
+      .find((item) => item.price > 0 && item.size > 0);
+    document.querySelectorAll('[data-price-addon]').forEach((node) => { node.hidden = !addon; });
+    if (addon) {
+      const cost = `${rupiah(addon.price)}${addon.monthly ? ' per bulan' : ' sekali bayar'}`;
+      const cap = addon.max > 0 ? ` (maksimal ${gigabytes(addon.size * addon.max)} tambahan)` : '';
+      setText('[data-price-addon-text]', `Tambah penyimpanan ${gigabytes(addon.size)} seharga ${cost}, kapan saja${cap}.`);
+      setText('[data-price-addon-faq]', `menambah kapasitas per ${gigabytes(addon.size)} seharga ${cost}`);
+    }
+  };
+
+  const loadPricing = async () => {
+    if (!document.querySelector('[data-price-list]') || !window.fetch || !window.AbortController) return;
+    // On a local preview, ?api=http://127.0.0.1:8000 points at a local backend.
+    const local = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const base = (local && new URLSearchParams(window.location.search).get('api')) || PRICING_API;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(`${base}/api/subscription/public/plans/`, { signal: controller.signal, credentials: 'omit' });
+      if (response.ok) showPricing(await response.json());
+    } catch {
+      // Keep the prices written in the page.
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  loadPricing();
+
   const previewButtons = [...document.querySelectorAll('[data-preview]')];
   const previewSlides = [...document.querySelectorAll('[data-preview-panel]')];
   const track = byId('device-track');
